@@ -468,9 +468,11 @@
 
   const GENRES = ['Cozy Nights In', 'Cooking', 'Camping', 'Crafts'];
 
+  const SLOW = 1.1; // 1.1 = everything plays 10% slower
+
   let W = { i: 0, timers: [], raf: null, start: 0, dur: 0, elapsed: 0, paused: false, cards: [] };
 
-  function later(fn, ms) { W.timers.push(setTimeout(fn, ms)); }
+  function later(fn, ms) { W.timers.push(setTimeout(fn, ms * SLOW)); }
   function clearTimers() { W.timers.forEach(clearTimeout); W.timers = []; }
   function revealAll(el) {
     el.querySelectorAll('.rv').forEach(n => {
@@ -482,7 +484,7 @@
     const t0 = performance.now();
     function step(t) {
       if (!node.isConnected) return;
-      const p = Math.min(1, (t - t0) / ms);
+      const p = Math.min(1, (t - t0) / (ms * SLOW));
       const e = 1 - Math.pow(1 - p, 3);
       const v = Math.round(from + (to - from) * e);
       node.textContent = v.toLocaleString('en-US');
@@ -563,7 +565,7 @@
         const node = el.querySelector('#c-date');
         later(() => {
           const start = Date.UTC(2022, 0, 1), end = Date.UTC(2022, 11, 9);
-          const t0 = performance.now(), ms = 2000;
+          const t0 = performance.now(), ms = 2000 * SLOW;
           (function step(t) {
             if (!node.isConnected) return;
             const p = Math.min(1, (t - t0) / ms);
@@ -578,12 +580,13 @@
 
     // 3. Days together
     cards.push({
-      bg: 'thermal', dur: 8500,
+      bg: 'thermal', dur: 10000,
       html: `
-        <div class="stack" style="min-height:240px">
+        <div class="stack" style="min-height:260px">
           <div class="overlay" id="c-intro">
             <div class="disp md t-lime rv" data-d="100">We’ve spent a lot of days together</div>
             <div class="sub t-lime rv" data-d="700">I kept a tally.</div>
+            <div class="disp md t-lime rv" data-d="1700" style="margin-top:14px">I can’t wait for MORE</div>
           </div>
           <div class="overlay" id="c-num" style="opacity:0">
             <div class="lead label-swap t-cyan" id="c-label">Nice</div>
@@ -592,7 +595,7 @@
           </div>
         </div>`,
       enter(el) {
-        later(() => el.querySelector('#c-intro').classList.add('gone'), 2600);
+        later(() => el.querySelector('#c-intro').classList.add('gone'), 4000);
         later(() => {
           const box = el.querySelector('#c-num');
           box.style.transition = 'opacity .5s ease'; box.style.opacity = 1;
@@ -602,7 +605,7 @@
             const c = p < 0.45 ? 'var(--cyan)' : 'var(--lav)';
             [label, count, unit].forEach(n => n.style.color = c);
           });
-        }, 3000);
+        }, 4400);
       }
     });
 
@@ -623,7 +626,7 @@
         <div class="stack" style="min-height:300px">
           <div class="overlay" id="c-intro">
             <div class="disp md t-lav rv" data-d="100">What\u2019s our relationship age?</div>
-            <div class="sub t-lav rv" data-d="800">Let’s find out.</div>
+            <div class="sub t-lav rv" data-d="800">Hehe, let’s find out.</div>
           </div>
           <div class="overlay" id="c-num" style="opacity:0">
             <div class="lead t-lav">We got so much older</div>
@@ -659,7 +662,7 @@
       bg: 'violet', dur: 4500,
       html: `
         <div class="disp lg t-coral rv" data-d="100">4 years of memories</div>
-        <div class="sub t-coral rv" data-d="900">Here are a few of my favorites.</div>`
+        <div class="sub t-coral rv" data-d="900">Here are a few of my favorites :)</div>`
     });
 
     // 8 to 17. Memories
@@ -726,8 +729,10 @@
       html: `
         <div class="bitmoji-wrap rv" data-d="100"><img src="photos/heart-bitmoji.png" alt=""></div>
         <div class="disp lg t-white rv" data-d="900" style="margin-top:26px">Happy anniversary, Charizo.</div>
-        <div class="sub t-white rv" data-d="2200" style="font-size:18px;max-width:340px">Thanks for the best 4 years of my life. I wouldn’t want it any other way.</div>
-        <div class="disp md rv" data-d="4000" style="margin-top:22px;color:#ff8fb8">Here’s my heart.</div>`
+        <div class="sub t-white rv" data-d="2200" style="font-size:18px;max-width:340px">Thanks for the best 4 years of my life.</div>
+        <div class="sub t-white rv" data-d="3800" style="font-size:18px;max-width:340px">I love you more than yesterday, but not as much as tomorrow.</div>
+        <div class="sub t-white rv" data-d="5400" style="font-size:18px;max-width:340px">I wouldn’t do this life without you.</div>
+        <div class="disp md rv" data-d="7000" style="margin-top:22px;color:#ff8fb8">Here’s my heart.</div>`
     });
 
     return cards;
@@ -758,7 +763,7 @@
     document.getElementById('w-replay').classList.toggle('show', !!card.last);
     document.getElementById('w-next').style.visibility = card.last ? 'hidden' : 'visible';
 
-    W.dur = card.dur;
+    W.dur = card.dur * SLOW;
     W.elapsed = 0;
     W.start = performance.now();
     document.getElementById('w-fill').style.width = card.dur ? '0%' : '100%';
